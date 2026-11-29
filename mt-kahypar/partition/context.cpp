@@ -501,6 +501,9 @@ namespace mt_kahypar {
         mapping.max_steiner_tree_size = 2;
         if (partition.enable_logging) INFO("For steiner tree metric, max-steiner-tree-size needs to be at least 2. Setting value to 2.");
       }
+      if (mapping.largest_he_fraction >= 1) {
+        throw InvalidParameterException("mapping-largest-he-fraction must be smaller than 1");
+      }
     }
 
     // in deterministic mode, switch to deterministic algorithms
