@@ -127,7 +127,7 @@ FileHandle mmap_file(const std::string& filename) {
     }
   #else
     handle.fd = open(filename.c_str(), O_RDONLY);
-    if ( handle.fd < -1 ) {
+    if ( handle.fd < 0 ) {
       throw InvalidInputException("Could not open: " + filename);
     }
     handle.mapped_file = (char*) mmap(0, handle.length, PROT_READ, MAP_PRIVATE, handle.fd, 0);
@@ -148,6 +148,18 @@ void munmap_file(FileHandle& handle) {
   #endif
   handle.closeHandle();
 }
+
+// ! Unmaps the file when leaving the scope, e.g., if an exception is thrown while parsing it
+class ScopedFileUnmapper {
+ public:
+  explicit ScopedFileUnmapper(FileHandle& handle) : _handle(handle) { }
+  ScopedFileUnmapper(const ScopedFileUnmapper&) = delete;
+  ScopedFileUnmapper& operator= (const ScopedFileUnmapper&) = delete;
+  ~ScopedFileUnmapper() { munmap_file(_handle); }
+
+ private:
+  FileHandle& _handle;
+};
 
 void parsing_exception(const std::string& msg) {
   throw InvalidInputException("input file: " + msg);
